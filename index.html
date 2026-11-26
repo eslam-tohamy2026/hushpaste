@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>hushpaste: mask secrets before you paste into AI, restore them after</title>
+<meta name="description" content="Paste logs, code or emails. hushpaste swaps keys, tokens, emails, IPs and more for placeholders, then restores them in the AI's answer. Runs in your browser, nothing is uploaded.">
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#262d38;--txt:#e6edf3;--mut:#8b96a5;--acc:#3ddc97;--warn:#ffb454;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:-.5px}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 18px}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#10261c;border:1px solid #1f4a35;color:var(--acc);padding:4px 10px;border-radius:999px;font-size:13px;margin-bottom:18px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+textarea,.out{width:100%;min-height:260px;background:#0b0e13;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;white-space:pre-wrap;word-break:break-word;overflow:auto}
+textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.out mark{background:#12342a;color:var(--acc);border-radius:4px;padding:0 3px;font-weight:600}
+.out mark.restored{background:#3a2b10;color:var(--warn)}
+button{background:#1f2630;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#04130c;border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mut);cursor:pointer;user-select:none;background:#10151b}
+.chip.on{border-color:#1f4a35;color:var(--txt)}
+.chip b{color:var(--acc);min-width:1ch;text-align:right}
+.chip.off b{color:var(--mut)}
+.chip.off{opacity:.55;text-decoration:line-through}
+input[type=text]{background:#0b0e13;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;flex:1;min-width:200px}
+.sum{font-size:13px;color:var(--mut)}
+.sum strong{color:var(--warn)}
+.sum.clean strong{color:var(--acc)}
+.restore{margin-top:14px}
+footer{margin-top:28px;color:var(--mut);font-size:13px}
+a{color:var(--acc)}
+.how{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px;color:var(--mut);font-size:13px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.how b{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>hush<span>paste</span></h1>
+  <p class="sub">Mask secrets and personal data before you paste into ChatGPT or Claude. Paste the answer back and get your real values restored.</p>
+  <div class="badge"><i></i> Runs in your browser. Network is blocked by the page's own policy.</div>
+  <div class="how"><div><b>1</b> Paste your text</div><div><b>2</b> Copy the masked version into the AI</div><div><b>3</b> Paste the AI's answer below to restore</div></div>
+
+  <div class="steps">
+    <div class="card">
+      <h2>Your text <span><button id="sample">Try a sample</button> <button id="clear">Clear</button></span></h2>
+      <textarea id="input" spellcheck="false" placeholder="Paste logs, code, config, an email thread..."></textarea>
+    </div>
+    <div class="card">
+      <h2>Masked, safe to paste <button class="primary" id="copy">Copy masked</button></h2>
+      <div class="out" id="masked" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="sum" id="sum"></div>
+    <div class="row" id="chips"></div>
+    <div class="row"><input type="text" id="custom" placeholder="Also mask these words (comma separated): names, company, project..."></div>
+  </div>
+
+  <div class="card restore">
+    <h2>Restore <span><button id="restore" class="primary">Restore real values</button></span></h2>
+    <div class="steps">
+      <textarea id="reply" spellcheck="false" placeholder="Paste the AI's answer here. Placeholders like [EMAIL_1] become the real values again."></textarea>
+      <div class="out" id="restored"></div>
+    </div>
+    <div class="row"><span class="sum" id="rsum"></span><button id="copyr">Copy restored</button></div>
+  </div>
+
+  <footer>The mapping between placeholders and real values lives only in this tab's memory. Close the tab and it is gone. Pattern matching can miss things, so skim the masked text before sending. MIT. <a href="https://github.com/eslam-tohamy2026/hushpaste">Source</a></footer>
+</div>
+<script src="hushpaste.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
