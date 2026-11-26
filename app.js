@@ -62,9 +62,18 @@
   }
 
   function copy(text, btn) {
-    var done = function () { var o = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = o; }, 1200); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
-    else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+    var show = function (msg) { var o = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = msg; setTimeout(function () { btn.textContent = o; }, 1500); };
+    var fallback = function () {
+      try {
+        var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        var ok = document.execCommand('copy');
+        t.remove();
+        show(ok ? 'Copied' : 'Copy failed, select the text and copy it yourself');
+      } catch (e) { show('Copy failed, select the text and copy it yourself'); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { show('Copied'); }, fallback);
+    else fallback();
   }
 
   input.addEventListener('input', render);

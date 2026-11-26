@@ -29,9 +29,11 @@
     { type: 'JWT', label: 'JWT', re: /\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}/g },
     { type: 'AWS_KEY', label: 'AWS key', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
     { type: 'GITHUB_TOKEN', label: 'GitHub token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/g },
-    { type: 'API_KEY', label: 'API key', re: /\b(?:sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{36})/g },
-    { type: 'SECRET', label: 'Secret value', re: /(?<![A-Za-z])(?:pass(?:word|wd)?|pwd|secret|token|api[_-]?key|access[_-]?key|auth(?:orization)?|bearer)["']?\s*[:=]\s*["']?(?:Bearer\s+)?([^\s"',;]{6,})/gi, group: 1 },
-    { type: 'EMAIL', label: 'Email', re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g },
+    { type: 'API_KEY', label: 'API key', re: /\b(?:sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|xapp-\d-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20,}|whsec_[A-Za-z0-9]{16,}|pypi-[A-Za-z0-9_-]{40,}|ya29\.[A-Za-z0-9_-]{20,}|\d{8,10}:[A-Za-z0-9_-]{30,})/g },
+    { type: 'SECRET', label: 'Secret value', re: /(?<![A-Za-z])(?:pass(?:word|wd)?|pwd|secret|token|api[_-]?key|access[_-]?key|auth(?:orization)?|bearer)["']?\s*[:=]\s*["']?(?:Bearer\s+)?([^\s"',;]{6,})/gi, group: 1,
+      skip: function (v) { return /[)]$/.test(v) || /^(?:string|number|boolean|object|undefined|null|true|false|void|any|unknown)$/.test(v); } },
+    { type: 'EMAIL', label: 'Email', re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g,
+      skip: function (v, start, text) { return start > 0 && text[start - 1] === '/'; } },
     { type: 'CARD', label: 'Card number', re: /\b\d(?:[ -]?\d){12,18}\b/g, test: luhn },
     { type: 'IP', label: 'IP address', re: /\b\d{1,3}(?:\.\d{1,3}){3}\b/g, test: validIPv4 },
     { type: 'PHONE', label: 'Phone', re: /(?:\+\d{1,3}[\s.-]?\d[\d\s.-]{6,13}\d|\(\d{2,4}\)[\s.-]?\d{3,4}[\s.-]?\d{3,4}|\b\d{2,4}[.-]\d{3,4}[.-]\d{3,4})\b/g, test: function (s) { var n = digits(s); return n >= 9 && n <= 15; } },
@@ -61,6 +63,7 @@
           start = m.index + m[0].lastIndexOf(val);
         }
         if (!val || (d.test && !d.test(val))) continue;
+        if (d.skip && d.skip(val, start, text)) continue;
         if (/^\[[A-Z_]+_\d+\]$/.test(val)) continue;
         found.push({ start: start, end: start + val.length, type: d.type, value: val, rank: order });
       }

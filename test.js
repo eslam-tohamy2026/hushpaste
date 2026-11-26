@@ -52,4 +52,14 @@ t('round trip', () => {
 t('restore tolerates lowercase', () => assert.strictEqual(H.restore('[email_1]', { '[EMAIL_1]': 'a@b.co' }).text, 'a@b.co'));
 t('idempotent on placeholders', () => assert.strictEqual(H.mask('[EMAIL_1] ok').text, '[EMAIL_1] ok'));
 t('clean text untouched', () => { const s = 'Just a normal sentence, with 3 items.'; assert.strictEqual(H.mask(s).text, s); });
+t('function call is not a secret', () => assert.deepStrictEqual(types('const token = getToken()'), []));
+t('typescript type is not a secret', () => assert.deepStrictEqual(types('interface C { password: string; }'), []));
+t('real secret still caught next to code', () => assert.strictEqual(H.detect('password = "x9Qm4vB2kL"')[0].type, 'SECRET'));
+t('email inside a file path is not an email', () => assert.deepStrictEqual(types('![logo](assets/logo@2x.png)'), []));
+t('plain email still caught', () => assert.deepStrictEqual(types('write to sara.m@example.com please'), ['EMAIL:sara.m@example.com']));
+t('gitlab token', () => assert.strictEqual(H.detect('glpat-' + 'xY7abC12dEfGh34JkLmN')[0].type, 'API_KEY'));
+t('stripe webhook secret', () => assert.strictEqual(H.detect('whsec_' + 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4')[0].type, 'API_KEY'));
+t('telegram bot token', () => assert.strictEqual(H.detect('bot ' + '110201543:' + 'AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw here')[0].type, 'API_KEY'));
+t('google oauth token', () => assert.strictEqual(H.detect('ya29.' + 'a0AfB_byC'.repeat(6))[0].type, 'API_KEY'));
+t('slack app token', () => assert.strictEqual(H.detect('xapp-1-' + 'A01B2C3D4E5-1234567890123-abcdefabcdef')[0].type, 'API_KEY'));
 console.log(n + '/' + n + ' passed');

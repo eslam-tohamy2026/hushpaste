@@ -6,7 +6,7 @@ Mask secrets and personal data before you paste into ChatGPT or Claude. Paste th
 
 **Live demo:** https://eslam-tohamy2026.github.io/hushpaste/ (try the sample: add `#sample` to the URL)
 
-- Finds private keys, JWTs, AWS/GitHub/Stripe/OpenAI-style keys, `password=` style secrets, URLs with passwords, emails, IPs, phones, IBANs, and Luhn-valid card numbers
+- Finds private keys, JWTs, AWS/GitHub/GitLab/Stripe/OpenAI-style keys, Slack and Telegram bot tokens, Google OAuth tokens, webhook secrets, `password=` style secrets, URLs with passwords, emails, IPs, phones, IBANs, and Luhn-valid card numbers
 - Add your own words (names, company, project) to mask
 - Same value gets the same placeholder (`[EMAIL_1]` stays `[EMAIL_1]`), so the AI can still reason about the text
 - **Restore:** paste the AI's reply and placeholders turn back into the real values
