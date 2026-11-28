@@ -28,7 +28,7 @@ button{background:#1f2630;color:var(--txt);border:1px solid var(--line);border-r
 button:hover{border-color:var(--acc)}
 button.primary{background:var(--acc);color:#04130c;border-color:var(--acc);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mut);cursor:pointer;user-select:none;background:#10151b}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer;user-select:none;background:#10151b}
 .chip.on{border-color:#1f4a35;color:var(--txt)}
 .chip b{color:var(--acc);min-width:1ch;text-align:right}
 .chip.off b{color:var(--mut)}
@@ -39,6 +39,14 @@ input[type=text]{background:#0b0e13;color:var(--txt);border:1px solid var(--line
 .sum.clean strong{color:var(--acc)}
 .restore{margin-top:14px}
 footer{margin-top:28px;color:var(--mut);font-size:13px}
+.map{width:100%;border-collapse:collapse;font-size:13px}
+.map td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.map td:first-child{white-space:nowrap}
+.map code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.warn{display:none;background:#2b1f0d;border:1px solid #5a4318;color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+details.mapwrap{margin-top:12px}
+details.mapwrap summary{cursor:pointer;color:var(--mut);font-size:13px}
+details.mapwrap summary:hover{color:var(--txt)}
 a{color:var(--acc)}
 .how{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px;color:var(--mut);font-size:13px}
 .how div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
@@ -47,7 +55,7 @@ a{color:var(--acc)}
 </head>
 <body>
 <div class="wrap">
-  <h1>hush<span>paste</span></h1>
+  <h1>hush<span>paste</span> <span style="font-size:14px;color:var(--mut);vertical-align:middle">v2.0.0</span></h1>
   <p class="sub">Mask secrets and personal data before you paste into ChatGPT or Claude. Paste the answer back and get your real values restored.</p>
   <div class="badge"><i></i> Runs in your browser. Network is blocked by the page's own policy.</div>
   <div class="how"><div><b>1</b> Paste your text</div><div><b>2</b> Copy the masked version into the AI</div><div><b>3</b> Paste the AI's answer below to restore</div></div>
@@ -67,6 +75,16 @@ a{color:var(--acc)}
     <div class="sum" id="sum"></div>
     <div class="row" id="chips"></div>
     <div class="row"><input type="text" id="custom" placeholder="Also mask these words (comma separated): names, company, project..."></div>
+    <details class="mapwrap" id="mapwrap" style="display:none">
+      <summary>What was masked (<span id="mapcount"></span>) — check every swap at a glance</summary>
+      <table class="map" style="margin-top:8px"><tbody id="maplist"></tbody></table>
+      <div class="row">
+        <button id="copymap">Copy mapping (.json)</button>
+        <label for="loadmap" style="font-size:13px;color:var(--mut)">Load a saved mapping to restore in another tab:</label>
+        <input type="file" id="loadmap" accept=".json,application/json" style="flex:0 1 auto;font-size:13px">
+      </div>
+      <p class="sum" id="mapmsg">A mapping file contains your real secrets. Keep it somewhere safe and delete it when you are done. This page never stores anything itself — no localStorage, no cookies.</p>
+    </details>
   </div>
 
   <div class="card restore">
@@ -76,9 +94,10 @@ a{color:var(--acc)}
       <div class="out" id="restored"></div>
     </div>
     <div class="row"><span class="sum" id="rsum"></span><button id="copyr">Copy restored</button></div>
+    <div class="warn" id="rwarn"></div>
   </div>
 
-  <footer>The mapping between placeholders and real values lives only in this tab's memory. Close the tab and it is gone. Pattern matching can miss things, so skim the masked text before sending. MIT. <a href="https://github.com/eslam-tohamy2026/hushpaste">Source</a></footer>
+  <footer>The mapping between placeholders and real values lives only in this tab's memory. Close the tab and it is gone, unless you copied the mapping yourself. Pattern matching can miss things — names, addresses, free-form secrets — so skim the masked text before sending. MIT. <a href="https://github.com/eslam-tohamy2026/hushpaste">Source</a></footer>
 </div>
 <script src="hushpaste.js"></script>
 <script src="app.js"></script>
